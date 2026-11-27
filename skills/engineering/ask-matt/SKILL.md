@@ -94,4 +94,4 @@ Off the main flow entirely.
 
 ## Precondition
 
-**`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
+**`/setup-happyhead-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume, and to agree the architecture doc (exemplar modules, practices to keep and avoid) that the design, build, and review skills follow. Custom issue trackers also work. Re-run it when the architecture has moved on and the doc no longer describes what you want.

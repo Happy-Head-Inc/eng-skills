@@ -1,6 +1,6 @@
 # Matt Pocock Skills
 
-A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/setup-matt-pocock-skills`.
+A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/setup-happyhead-skills`.
 
 ## Language
 
@@ -18,11 +18,20 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+**Architecture doc**:
+The team's agreed picture of how a repo's code should be built, at `docs/agents/architecture.md`: its **Exemplar modules**, the practices to keep, and the practices to avoid. Written by `setup-happyhead-skills` from a survey of the code plus a grilling; read by the skills that design, write, and review code. It records intent, not just what exists.
+_Avoid_: coding standards (narrower), style guide
+
+**Exemplar module**:
+A module the team names in the **Architecture doc** as properly built, the shape new code should copy.
+_Avoid_: reference implementation, golden module
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- An **Architecture doc** names one or more **Exemplar modules**
 
 ## Flagged ambiguities
 
