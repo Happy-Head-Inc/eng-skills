@@ -1,6 +1,6 @@
 ## What it does
 
-`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. In an existing project it also works out how the code is built. It records the answers as markdown files under `docs/agents/`.
 
 Those files are the only thing that varies between repos. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
@@ -21,6 +21,7 @@ It writes into the repo you run it in:
 | `issue-tracker.md` | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
 | `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
+| `architecture.md` | `docs/agents/`, only in a repo that already has code |
 | An `## Agent skills` block | whichever of `CLAUDE.md` or `AGENTS.md` already exists |
 
 You commit all of it as markdown. There is no user-level or global mode. The config lives in the repo, so every repo gets its own copy.
@@ -48,6 +49,14 @@ The first three ship as templates in the skill and work out of the box. Local ma
 
 "Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 
+## The architecture doc
+
+In a repo that already has code, setup writes `docs/agents/architecture.md`, so the skills that write and review code ([implement](https://aihero.dev/skills-implement), [tdd](https://aihero.dev/skills-tdd), [code-review](https://aihero.dev/skills-code-review) and others) copy how this codebase is built instead of whatever file sits nearest. A new project with no code skips it.
+
+The code is the source of truth. A [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) surveys the codebase while you answer the other questions, and reports its layout, the design patterns it uses, the practices it follows consistently, and the modules that best show them. Those go into the doc without asking you.
+
+You are only asked about what bothers it: two competing ways of doing the same thing, a pattern that looks harmful, code that contradicts your existing docs. It asks about these **one at a time**, each with a recommended answer, and waits for yours before the next. Each answer keeps the practice, marks it as one to avoid (and says whether existing code gets migrated), or leaves it as an open question. It never invents a rule you didn't agree to.
+
 ## Common questions
 
 **Do I have to use GitHub?**
@@ -71,7 +80,7 @@ It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` wh
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
-No. It configures three things: tracker, labels, doc layout. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
+No. It configures the tracker, labels, doc layout, and architecture doc. Users have asked to make it the place for per-user preferences. The answer is that skills stay opinionated and take no per-user config. Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
 
 **Can I keep the config in `~/.claude` instead of committing it to every repo?**
 
@@ -83,7 +92,8 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 ## It's working if
 
-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
+- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed, and `architecture.md` if the repo already had code.
+- Every pattern and practice in `architecture.md` points at real paths, and you were asked about each thing it flagged one question at a time, never in a batch.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
 - The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.

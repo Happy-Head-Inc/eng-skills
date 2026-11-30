@@ -18,11 +18,20 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
+**Architecture doc**:
+How a repo's code is built, at `docs/agents/architecture.md`: its map, design patterns, **Exemplar modules**, the practices to keep, and the practices to avoid. Written by `setup-matt-pocock-skills` in an existing project, derived from the code plus the user's answers on whatever looked off; read by the skills that design, write, and review code.
+_Avoid_: coding standards (narrower), style guide
+
+**Exemplar module**:
+A module named in the **Architecture doc** as the one that best embodies the codebase's patterns and practices, the shape new code should copy.
+_Avoid_: reference implementation, golden module
+
 ## Relationships
 
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- An **Architecture doc** names one or more **Exemplar modules**
 
 ## Flagged ambiguities
 
