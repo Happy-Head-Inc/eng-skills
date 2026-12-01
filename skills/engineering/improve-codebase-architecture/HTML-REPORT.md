@@ -26,7 +26,8 @@ The architectural review is rendered as a single self-contained HTML file in the
   <body class="bg-stone-50 text-slate-900 font-sans">
     <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
       <header>...</header>
-      <section id="candidates" class="space-y-10">...</section>
+      <section id="conformance" class="space-y-10">...</section>
+      <section id="deepening" class="space-y-10">...</section>
       <section id="top-recommendation">...</section>
     </main>
   </body>
@@ -44,7 +45,8 @@ The diagrams carry the weight. Prose is sparse, plain, and uses the glossary ter
 Each candidate is one `<article>`:
 
 - **Title**: short, names the deepening (e.g. "Collapse the Order intake pipeline").
-- **Badge row**: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`).
+- **Badge row**: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`), plus a group tag (`conformance` = indigo, `deepening` = slate).
+- **Architecture rule**: one line quoting the `docs/agents/architecture.md` rule being enforced (conformance) or the exemplar/pattern being moved towards (deepening), in an indigo-tinted box.
 - **Files**: monospaced list, `font-mono text-sm`.
 - **Before / After diagram**: the centrepiece. Two columns, side by side. See patterns below.
 - **Problem**: one sentence. What hurts.
@@ -101,7 +103,7 @@ Before: a tree of function calls rendered as nested boxes. After: the same tree 
 
 ## Top recommendation section
 
-One larger card. Candidate name, one sentence on why, anchor link to its card. That's it.
+One larger card. Candidate name, one sentence on why, anchor link to its card. That's it. Prefer a conformance candidate; if you pick a deepening one, the sentence says why it outweighs the conformance gaps.
 
 ## Tone
 

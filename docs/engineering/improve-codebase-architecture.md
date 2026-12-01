@@ -4,7 +4,7 @@
 
 It never changes the code. The whole run produces a conversation and one HTML file in your OS temp directory. You do the refactor later, in a separate [session](https://www.aihero.dev/ai-coding-dictionary/session), through the normal build flow. This makes it a survey, not a refactoring tool, so you can run it on a codebase you are not ready to touch yet.
 
-Two filters stop the report from becoming generic cleanup advice. First, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card. Second, unless you point it at a specific area, it reads recent commit history first and focuses the scan on paths that change often. A deepening in code that nobody touches is a refactor that never pays back.
+Three filters stop the report from becoming generic cleanup advice. First, your own architecture comes before general best practice: it reads `docs/agents/architecture.md` before anything else, checks the scanned code against it, and lists **architecture conformance** candidates (code that breaks a practice the team agreed on, or strays from an exemplar module) ahead of general deepening ideas. Second, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card. Third, unless you point it at a specific area, it reads recent commit history and focuses the scan on paths that change often. A deepening in code that nobody touches is a refactor that never pays back.
 
 ## When to reach for it
 
@@ -27,7 +27,7 @@ Where it is confusable with siblings:
 
 ## Prerequisites
 
-None to run it. If `GLOSSARY.md` or ADRs in `docs/adr/` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
+None to run it, but it is much sharper with `docs/agents/architecture.md`, which [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) derives from your code. Without that file, it says so and falls back to general principles. If `GLOSSARY.md` or ADRs in `docs/adr/` exist, it reads them and uses your domain's own nouns. A candidate then reads as "deepen the Order intake module," not "refactor the FooBarHandler."
 
 It writes in two places. The report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. During the grilling loop it adds or sharpens terms in `GLOSSARY.md`, and creates that file if it does not exist. It also offers to record a rejected candidate as an ADR, so a future run does not suggest it again.
 
@@ -41,7 +41,7 @@ The skill rests on one idea: **depth**. A deep module puts a lot of behaviour be
 
 For each one, it proposes the deepening that fixes it.
 
-Each candidate is a card with the files involved, the friction, a plain-English solution, the benefit in terms of **locality** and **leverage**, a before/after diagram, and a strength badge.
+Each candidate is a card with the files involved, the friction, a plain-English solution, the benefit in terms of **locality** and **leverage**, a before/after diagram, a strength badge, and the architecture rule it enforces or the exemplar it moves towards. Conformance candidates come first, general deepening candidates after.
 
 | Badge | What it means for you |
 | --- | --- |
@@ -49,7 +49,7 @@ Each candidate is a card with the files involved, the friction, a plain-English 
 | `Worth exploring` | Plausible deepening, but the payoff depends on where the code is going next. |
 | `Speculative` | Included for completeness. You can ignore most of these. |
 
-The report ends with a **Top recommendation**, the candidate it would do first. Then the skill stops and asks which candidate you want to explore. At that point you have decided nothing, and no code has changed.
+The report ends with a **Top recommendation**, the candidate it would do first, preferring a conformance gap over a general deepening. Then the skill stops and asks which candidate you want to explore. At that point you have decided nothing, and no code has changed.
 
 ## What happens after you pick one
 
@@ -95,6 +95,7 @@ The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` wi
 
 ## It's working if
 
+- It reads `docs/agents/architecture.md` before scanning, and each conformance card quotes the rule it enforces.
 - The candidates name your domain's concepts, not invented class names: "the Order intake module," not "the FooBarHandler."
 - The candidates are in files you edited recently, not in parts of the repo nobody touches.
 - No code changed during the run. The only new file is the HTML report in your temp directory.
