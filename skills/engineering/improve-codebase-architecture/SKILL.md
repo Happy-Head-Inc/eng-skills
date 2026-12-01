@@ -24,12 +24,13 @@ If `docs/agents/architecture.md` doesn't exist, tell the user that the review wi
 
 ### 1. Explore
 
-**Scope before you scan: YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
+**Scan the whole codebase, unless the user narrows it.** Code nobody has touched for years is in scope: it still shapes how agents read the codebase, and the next change to it is usually the expensive one. Recent activity decides how candidates are *ranked*, never whether an area is scanned.
 
-- If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
-- Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
+- If the user named a direction (a module, a subsystem, a pain point), scan only that.
+- Otherwise, split the whole codebase into **areas** (apps, packages, top-level modules), each small enough for one sub-agent to walk. Leave out only generated, vendored, and build-output code.
+- Tag each area from its commit history: **hot** (changed often over a good stretch of `git log`), **warm**, or **cold** (untouched for a long time; note the last-touched date from `git log -1 --format=%cs -- <path>`).
 
-Then spawn a sub-agent with a fresh context window to walk the scoped area. Give it the full text of `docs/agents/architecture.md`. It works in two passes, in this order, and reports them separately.
+Then spawn one sub-agent per area, each with a fresh context window, in parallel where the harness allows. Give each one the full text of `docs/agents/architecture.md` and its area. Each works in two passes, in this order, and reports them separately. When the sub-agents report back, merge their findings: a rule broken the same way in several areas is one candidate that lists every area, not one candidate per area.
 
 **Pass 1: architecture conformance (always first).** Check the scoped code against the doc:
 
@@ -64,11 +65,14 @@ For each candidate, render a card with:
 - **Benefits**: explained in terms of locality and leverage, and how tests would improve
 - **Before / After diagram**: side-by-side, custom-drawn, illustrating the shallowness and the deepening
 - **Recommendation strength**: one of `Strong`, `Worth exploring`, `Speculative`, rendered as a badge
+- **Activity**: the hot / warm / cold tag of each area involved, with the last-touched date for cold ones
 - **Architecture rule**: for conformance candidates, the rule from `docs/agents/architecture.md` being enforced, quoted; for general candidates, the exemplar or pattern the deepened module moves towards
 
-Order the report in two groups: **Architecture conformance** candidates first, then **General deepening** candidates.
+Order the report in two groups: **Architecture conformance** candidates first, then **General deepening** candidates. Within a group, order by strength, then by activity (hot before cold at equal strength). Cold candidates stay in the report; they are never dropped for being cold.
 
-End the report with a **Top recommendation** section: which candidate you'd tackle first and why. Prefer a conformance candidate. Pick a general deepening candidate only when it clearly outweighs every conformance gap, and say why.
+After the candidates, add a **Coverage** section listing every area scanned, its activity tag, and how many candidates it produced, so the user can see that nothing was skipped. An area with no findings is listed too.
+
+End the report with a **Top recommendation** section: which candidate you'd tackle first and why. Prefer a conformance candidate. Pick a general deepening candidate only when it clearly outweighs every conformance gap, and say why. Between candidates of similar weight, prefer the one in hotter code, since its payoff arrives sooner.
 
 **Use GLOSSARY.md vocabulary for the domain, and the `/codebase-design` vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
 
