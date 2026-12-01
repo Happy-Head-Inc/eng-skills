@@ -28,6 +28,7 @@ The architectural review is rendered as a single self-contained HTML file in the
       <header>...</header>
       <section id="conformance" class="space-y-10">...</section>
       <section id="deepening" class="space-y-10">...</section>
+      <section id="coverage">...</section>
       <section id="top-recommendation">...</section>
     </main>
   </body>
@@ -45,7 +46,7 @@ The diagrams carry the weight. Prose is sparse, plain, and uses the glossary ter
 Each candidate is one `<article>`:
 
 - **Title**: short, names the deepening (e.g. "Collapse the Order intake pipeline").
-- **Badge row**: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`), plus a group tag (`conformance` = indigo, `deepening` = slate).
+- **Badge row**: recommendation strength (`Strong` = emerald, `Worth exploring` = amber, `Speculative` = slate), plus a tag for the dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`), plus a group tag (`conformance` = indigo, `deepening` = slate), plus an activity tag (`hot` = rose, `warm` = amber, `cold` = sky, with the last-touched date on cold ones).
 - **Architecture rule**: one line quoting the `docs/agents/architecture.md` rule being enforced (conformance) or the exemplar/pattern being moved towards (deepening), in an indigo-tinted box.
 - **Files**: monospaced list, `font-mono text-sm`.
 - **Before / After diagram**: the centrepiece. Two columns, side by side. See patterns below.
@@ -100,6 +101,10 @@ Before: a tree of function calls rendered as nested boxes. After: the same tree 
 - Keep diagrams ~320px tall so before/after sits comfortably side by side without scrolling.
 - Use `text-xs uppercase tracking-wider` for module labels inside diagrams, so they read as schematic, not as UI.
 - The only scripts are the Tailwind CDN and the Mermaid ESM import. The report is otherwise static: no app code, no interactivity beyond Mermaid's own rendering.
+
+## Coverage section
+
+A compact table, one row per area scanned: area path, activity tag, last-touched date, and the number of conformance and deepening candidates it produced. Include areas with zero findings. Its job is to prove the scan covered the whole codebase (or the scope the user named), not to repeat the candidates.
 
 ## Top recommendation section
 

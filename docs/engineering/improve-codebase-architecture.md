@@ -4,7 +4,9 @@
 
 It never changes the code. The whole run produces a conversation and one HTML file in your OS temp directory. You do the refactor later, in a separate [session](https://www.aihero.dev/ai-coding-dictionary/session), through the normal build flow. This makes it a survey, not a refactoring tool, so you can run it on a codebase you are not ready to touch yet.
 
-Three filters stop the report from becoming generic cleanup advice. First, your own architecture comes before general best practice: it reads `docs/agents/architecture.md` before anything else, checks the scanned code against it, and lists **architecture conformance** candidates (code that breaks a practice the team agreed on, or strays from an exemplar module) ahead of general deepening ideas. Second, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card. Third, unless you point it at a specific area, it reads recent commit history and focuses the scan on paths that change often. A deepening in code that nobody touches is a refactor that never pays back.
+Two filters stop the report from becoming generic cleanup advice. First, your own architecture comes before general best practice: it reads `docs/agents/architecture.md` before anything else, checks the scanned code against it, and lists **architecture conformance** candidates (code that breaks a practice the team agreed on, or strays from an exemplar module) ahead of general deepening ideas. Second, every candidate must pass the **deletion test**: if you removed this module, would its complexity move behind a smaller interface, or spread across the callers? Only the first case gets a card.
+
+Unless you point it at a specific area, it scans the whole codebase, including code nobody has touched in years, with one sub-agent per area. Commit history only ranks the results: at equal strength, a candidate in code that changes often comes before one in cold code, because its payoff arrives sooner. A **Coverage** section at the end lists every area scanned, so you can see that nothing was skipped.
 
 ## When to reach for it
 
@@ -41,7 +43,7 @@ The skill rests on one idea: **depth**. A deep module puts a lot of behaviour be
 
 For each one, it proposes the deepening that fixes it.
 
-Each candidate is a card with the files involved, the friction, a plain-English solution, the benefit in terms of **locality** and **leverage**, a before/after diagram, a strength badge, and the architecture rule it enforces or the exemplar it moves towards. Conformance candidates come first, general deepening candidates after.
+Each candidate is a card with the files involved, the friction, a plain-English solution, the benefit in terms of **locality** and **leverage**, a before/after diagram, a strength badge, an activity tag (hot, warm, or cold), and the architecture rule it enforces or the exemplar it moves towards. Conformance candidates come first, general deepening candidates after.
 
 | Badge | What it means for you |
 | --- | --- |
@@ -71,7 +73,7 @@ Use one candidate per session. If you work through several in one conversation, 
 
 **How should I prompt it?**
 
-Prompt it with the next thing you are building. If a big build is coming up, point it at the spec and ask "how can we make this change easy?" A run with no prompt looks for hot spots on its own. That is fine for routine upkeep, but a direction makes the report actionable.
+Prompt it with the next thing you are building. If a big build is coming up, point it at the spec and ask "how can we make this change easy?" A run with no prompt sweeps the whole codebase and ranks hot spots first. That is fine for routine upkeep or an audit, but on a large repo it spawns many sub-agents and takes a while. A direction makes the run faster and the report more actionable.
 
 **Does it work on a large legacy codebase?**
 
@@ -97,7 +99,7 @@ The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` wi
 
 - It reads `docs/agents/architecture.md` before scanning, and each conformance card quotes the rule it enforces.
 - The candidates name your domain's concepts, not invented class names: "the Order intake module," not "the FooBarHandler."
-- The candidates are in files you edited recently, not in parts of the repo nobody touches.
+- The Coverage section lists every area, cold ones included, and at equal strength candidates in frequently changed code rank above those in cold code.
 - No code changed during the run. The only new file is the HTML report in your temp directory.
 - It stops after the report and asks which candidate you want. It does not continue on its own.
 - Each card explains the payoff as locality or leverage, and says which tests get simpler, not just "this is cleaner."
